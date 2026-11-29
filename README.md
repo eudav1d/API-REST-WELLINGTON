@@ -1,13 +1,15 @@
 # API de Cadastro de Clientes e Produtos Favoritos
 
-API REST desenvolvida com **TypeScript** e **Hono**, hospedada no **Cloudflare Workers**, com persistência em **Cloudflare D1** e integração com a **Fake Store API** para consulta de produtos e categorias.
+API REST desenvolvida com **TypeScript** e **Hono**, hospedada no **Cloudflare Workers**, com persistência em **Cloudflare D1**, integração com a **Fake Store API** e interface web (**StoreFavoritos**) desenvolvida em **React + Vite + Tailwind CSS** no **Cloudflare Pages**.
 
-## URL Publicada
+## URLs Publicadas
 
-- **Produção:** https://api-clientes-favoritos.eudav1d.workers.dev
+- **API (Cloudflare Workers):** https://api-clientes-favoritos.eudav1d.workers.dev
+- **Front-end (Cloudflare Pages):** https://store-favoritos.pages.dev
 
 ## Tecnologias Utilizadas
 
+### Back-end (API REST)
 - **Runtime / Hospedagem:** Cloudflare Workers
 - **Framework:** Hono
 - **Linguagem:** TypeScript
@@ -15,6 +17,28 @@ API REST desenvolvida com **TypeScript** e **Hono**, hospedada no **Cloudflare W
 - **CLI / Deploy:** Wrangler
 - **Segurança:** Hash de senhas com Web Crypto API (`PBKDF2` + salt aleatório)
 - **API Externa:** [Fake Store API](https://fakestoreapi.com/docs)
+
+### Front-end (`frontend/` — Desafio Opcional)
+- **Biblioteca / Build:** React + Vite + TypeScript
+- **Estilização / Ícones:** Tailwind CSS + Lucide React
+- **Hospedagem:** Cloudflare Pages
+
+## Estrutura do Projeto
+
+```text
+.
+├── src/
+│   ├── crypto.ts          # Hash seguro de senhas com PBKDF2
+│   └── index.ts           # Rotas da API, validações, CORS e integração com D1 e Fake Store API
+├── frontend/              # Aplicação React + Vite + Tailwind CSS (StoreFavoritos)
+│   └── src/
+│       ├── services/api.ts
+│       ├── types.ts
+│       └── App.tsx
+├── schema.sql             # Definição das tabelas clients e favorites no D1
+├── wrangler.jsonc         # Configuração do Worker e binding do D1
+└── README.md
+```
 
 ## Estrutura do Banco de Dados (D1)
 
@@ -82,7 +106,18 @@ API REST desenvolvida com **TypeScript** e **Hono**, hospedada no **Cloudflare W
 - `502 Bad Gateway`: Falha na comunicação com a Fake Store API.
 - `500 Internal Server Error`: Erro inesperado no servidor.
 
+## Funcionalidades do Front-end (StoreFavoritos)
+
+- **Seletor e Cadastro de Clientes:** alternância entre clientes cadastrados e formulário de criação com validação de campos e feedback de erro/sucesso.
+- **Catálogo de Produtos:** listagem responsiva com imagem, categoria, preço, busca por nome e filtro por categoria.
+- **Detalhes do Produto:** modal com descrição completa, avaliação e ações para favoritar ou remover dos favoritos.
+- **Meus Favoritos:** visualização dos produtos salvos no D1 para o cliente selecionado com remoção individual.
+- **Gerenciar Cadastro:** edição de nome, e-mail e senha opcional, além da exclusão permanente do cliente com confirmação.
+- **Feedback ao Usuário:** indicadores de carregamento e notificações em tempo real para sucesso, conflito de duplicidade e erros da API.
+
 ## Como Configurar e Executar Localmente
+
+### 1. Back-end (API no Cloudflare Workers)
 
 1. **Clonar o repositório e instalar dependências:**
 
@@ -125,6 +160,38 @@ API REST desenvolvida com **TypeScript** e **Hono**, hospedada no **Cloudflare W
 
    ```bash
    npm run deploy
+   ```
+
+### 2. Front-end (`frontend/` no Cloudflare Pages)
+
+1. **Acessar a pasta e instalar dependências:**
+
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+2. **(Opcional) Apontar para a API local:** crie um arquivo `frontend/.env` com:
+
+   ```env
+   VITE_API_URL=[http://127.0.0.1:8787](http://127.0.0.1:8787)
+   ```
+
+   Sem o `.env`, o front-end utiliza automaticamente a API em produção (`https://api-clientes-favoritos.eudav1d.workers.dev`).
+
+3. **Executar em desenvolvimento local:**
+
+   ```bash
+   npm run dev
+   ```
+
+   A interface ficará disponível em `http://localhost:5173`.
+
+4. **Gerar build e publicar no Cloudflare Pages:**
+
+   ```bash
+   npm run build
+   npx wrangler pages deploy dist --project-name=store-favoritos
    ```
 
 ## Autor
